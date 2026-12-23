@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -12,9 +13,25 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<?> handleResponseStatusException(
+            ResponseStatusException e) {
+
+        HttpStatus status = HttpStatus.valueOf(e.getStatusCode().value());
+
+        return ResponseEntity.status(status).body(
+                Map.of(
+                        "timestamp", LocalDateTime.now().toString(),
+                        "status", status.value(),
+                        "error", e.getReason() == null
+                                ? status.getReasonPhrase()
+                                : e.getReason()
+                )
+        );
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<?> handleBadRequest(Exception e) {
-
         return ResponseEntity.badRequest().body(
                 Map.of(
                         "timestamp", LocalDateTime.now().toString(),
@@ -26,7 +43,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<?> handleConflict(Exception e) {
-
         return ResponseEntity.status(HttpStatus.CONFLICT).body(
                 Map.of(
                         "timestamp", LocalDateTime.now().toString(),
@@ -38,19 +54,17 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<?> handleRuntimeException(Exception e) {
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
                 Map.of(
                         "timestamp", LocalDateTime.now().toString(),
-                        "status", 404,
-                        "error", e.getMessage()
+                        "status", 500,
+                        "error", "Internal server error"
                 )
         );
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<?> handleGeneralException(Exception e) {
-
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                         "timestamp", LocalDateTime.now().toString(),
