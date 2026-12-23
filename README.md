@@ -203,3 +203,21 @@ cd backend
 ## Architecture
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md)
+
+ for the application architecture, backend components, and database relationships.
+
+## Demo Login Credentials
+
+The following accounts are provided for project evaluation.
+
+| Role | Name | Email | Password |
+|---|---|---|---|
+| ADMIN | Cricket Demo Admin | krikbuzz.demo@gmail.com | Cricket123 |
+| FAN | Yashu | yashu@gmail.com | yashu..... |
+
+### Account Access
+
+- **ADMIN:** Access to the Cricket Control Center, match management, and administrative controls.
+- **FAN:** Access to live matches, predictions, leaderboard, and fan chat.
+
+These accounts demonstrate role-based authentication and access control.
