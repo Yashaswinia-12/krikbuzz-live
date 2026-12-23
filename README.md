@@ -1,5 +1,4 @@
 # KRIKBUZZ LIVE 🏏
-
 ### The Cricket Experience
 
 KRIKBUZZ LIVE is a full-stack cricket platform that brings fans closer to live cricket through match updates, ball-by-ball commentary, predictions, leaderboards, fan chat, and AI-powered match insights.
@@ -202,9 +201,7 @@ cd backend
 
 ## Architecture
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md)
-
- for the application architecture, backend components, and database relationships.
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the application architecture, backend components, and database relationships.
 
 ## Demo Login Credentials
 
@@ -221,3 +218,15 @@ The following accounts are provided for project evaluation.
 - **FAN:** Access to live matches, predictions, leaderboard, and fan chat.
 
 These accounts demonstrate role-based authentication and access control.
+
+## AI Tools and Development
+
+AI-assisted development tools were used during the development process for coding assistance, debugging, and improving the application.
+
+## Project Status
+
+KRIKBUZZ LIVE is developed as a full-stack cricket application with authentication, match management, real-time updates, predictions, leaderboard, fan chat, and AI-powered match assistance.
+
+## License
+
+This project is developed for educational and demonstration purposes.
