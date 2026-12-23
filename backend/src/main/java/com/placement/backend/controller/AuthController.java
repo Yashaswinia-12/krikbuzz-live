@@ -1,8 +1,12 @@
+
 package com.placement.backend.controller;
 
 import com.placement.backend.entity.User;
 import com.placement.backend.repository.UserRepository;
 import com.placement.backend.security.JwtService;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +17,9 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
+
+    private static final Logger log =
+            LoggerFactory.getLogger(AuthController.class);
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -34,20 +41,25 @@ public class AuthController {
         if (request.email() == null || request.password() == null ||
                 request.name() == null || request.email().isBlank() ||
                 request.password().isBlank() || request.name().isBlank()) {
+
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Name, email and password are required"
+                    HttpStatus.BAD_REQUEST,
+                    "Name, email and password are required"
             );
         }
 
-        if (userRepository.existsByEmail(request.email())) {
+        String email = request.email().trim();
+
+        if (userRepository.existsByEmail(email)) {
             throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Email already registered"
+                    HttpStatus.CONFLICT,
+                    "Email already registered"
             );
         }
 
         User user = new User();
-        user.setName(request.name());
-        user.setEmail(request.email());
+        user.setName(request.name().trim());
+        user.setEmail(email);
         user.setPassword(passwordEncoder.encode(request.password()));
 
         User saved = userRepository.save(user);
@@ -58,16 +70,46 @@ public class AuthController {
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody LoginRequest request) {
 
-        User user = userRepository.findByEmail(request.email())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED, "Invalid email or password"
-                ));
+        if (request.email() == null || request.password() == null ||
+                request.email().isBlank() || request.password().isBlank()) {
 
-        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
             throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED, "Invalid email or password"
+                    HttpStatus.BAD_REQUEST,
+                    "Email and password are required"
             );
         }
+
+        String email = request.email().trim();
+
+        log.info("Login attempt received for email: {}", email);
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> {
+                    log.warn("Login failed: user not found");
+                    return new ResponseStatusException(
+                            HttpStatus.UNAUTHORIZED,
+                            "Invalid email or password"
+                    );
+                });
+
+        log.info("User found. Role: {}", user.getRole());
+
+        boolean passwordMatches =
+                passwordEncoder.matches(
+                        request.password(),
+                        user.getPassword()
+                );
+
+        log.info("Password verification result: {}", passwordMatches);
+
+        if (!passwordMatches) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid email or password"
+            );
+        }
+
+        log.info("Login successful for email: {}", email);
 
         return createAuthResponse(user);
     }
@@ -93,6 +135,14 @@ public class AuthController {
         );
     }
 
-    public record SignupRequest(String email, String password, String name) {}
-    public record LoginRequest(String email, String password) {}
+    public record SignupRequest(
+            String email,
+            String password,
+            String name
+    ) {}
+
+    public record LoginRequest(
+            String email,
+            String password
+    ) {}
 }
