@@ -1,18 +1,23 @@
-
 package com.placement.backend.service;
 
 import com.placement.backend.entity.Match;
 import com.placement.backend.repository.MatchRepository;
+import com.placement.backend.repository.BallRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
 public class MatchService {
 
     private final MatchRepository repository;
+    private final BallRepository ballRepository;
 
-    public MatchService(MatchRepository repository) {
+    public MatchService(
+            MatchRepository repository,
+            BallRepository ballRepository) {
         this.repository = repository;
+        this.ballRepository = ballRepository;
     }
 
     public Match createMatch(Match match) {
@@ -44,7 +49,11 @@ public class MatchService {
         return repository.save(match);
     }
 
+    @Transactional
     public void deleteMatch(Long id) {
-        repository.delete(getMatch(id));
+        Match match = getMatch(id);
+
+        ballRepository.deleteByMatch_Id(id);
+        repository.delete(match);
     }
 }

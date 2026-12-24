@@ -52,6 +52,7 @@ public class SecurityConfig {
                                 "/api/matches/live",
                                 "/api/matches/*",
                                 "/api/matches/*/scorecard",
+                                "/api/matches/*/score",
                                 "/api/matches/*/events",
                                 "/api/matches/*/balls"
                         ).permitAll()
@@ -94,3 +95,4 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 }
+

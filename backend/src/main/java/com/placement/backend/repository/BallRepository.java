@@ -1,4 +1,3 @@
-
 package com.placement.backend.repository;
 
 import com.placement.backend.entity.Ball;
@@ -16,4 +15,6 @@ public interface BallRepository extends JpaRepository<Ball, Long> {
     List<Ball> findByMatchIdAndInningsOrderBySeqAsc(
             Long matchId, Integer innings
     );
+
+    void deleteByMatch_Id(Long matchId);
 }
