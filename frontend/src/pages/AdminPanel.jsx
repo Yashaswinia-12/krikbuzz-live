@@ -1,5 +1,5 @@
 ﻿
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ShieldCheck,
   Activity,
@@ -34,6 +34,12 @@ export default function AdminPanel({ matches = [] }) {
   );
 
   const [selectedId, setSelectedId] = useState("");
+
+  useEffect(() => {
+    if (!selectedId && liveMatches.length > 0) {
+      setSelectedId(String(liveMatches[liveMatches.length - 1].id));
+    }
+  }, [matches, selectedId]);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -401,3 +407,4 @@ export default function AdminPanel({ matches = [] }) {
     </div>
   );
 }
+

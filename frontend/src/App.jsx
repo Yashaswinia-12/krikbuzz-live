@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useState } from "react";
 import {
   Activity,
@@ -98,6 +98,15 @@ function MatchCard({ match, onOpen }) {
         <div className="score">
           <strong>{match.teamBScore || "\u2014"}</strong>
         </div>
+      </div>
+
+      <div className="match-current-score">
+        <span>INNINGS {match.innings ?? 1}</span>
+        <strong>{match.runs ?? 0}/{match.wickets ?? 0}</strong>
+        <span>
+          {Math.floor((match.legalBalls ?? 0) / 6)}.
+          {(match.legalBalls ?? 0) % 6} overs
+        </span>
       </div>
 
       <div className="match-footer">
@@ -535,6 +544,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
