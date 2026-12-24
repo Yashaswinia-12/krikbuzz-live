@@ -23,7 +23,6 @@ public class SimulationService {
     public SimulationService(
             MatchRepository matchRepository,
             ScoreService scoreService) {
-
         this.matchRepository = matchRepository;
         this.scoreService = scoreService;
     }
@@ -40,20 +39,32 @@ public class SimulationService {
         }
 
         int startingInnings = match.getInnings();
+        int oversLimit = match.getOversPerInnings() == null
+                ? 20 : match.getOversPerInnings();
 
         List<Ball> generatedBalls = new ArrayList<>();
 
         int legalDeliveries = 0;
 
-        // Generate up to six legal deliveries.
         while (legalDeliveries < 6) {
 
-            Match currentMatch = matchRepository.findById(matchId)
+            Match current = matchRepository.findById(matchId)
                     .orElseThrow(() -> new ResponseStatusException(
                             HttpStatus.NOT_FOUND, "Match not found"));
 
-            if (!"LIVE".equalsIgnoreCase(currentMatch.getStatus())
-                    || currentMatch.getInnings() != startingInnings) {
+            if (!"LIVE".equalsIgnoreCase(current.getStatus())
+                    || current.getInnings() != startingInnings) {
+                break;
+            }
+
+            if (current.getLegalBalls() == null
+                    || current.getWickets() == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT, "Invalid match statistics");
+            }
+
+            if (current.getLegalBalls() >= oversLimit * 6
+                    || current.getWickets() >= 10) {
                 break;
             }
 
@@ -88,37 +99,36 @@ public class SimulationService {
             }
 
             ball.setRuns(runs);
-            ball.setBatsmanRuns(
-                    "WIDE".equals(type) ? 0 : runs);
-            ball.setExtras(
-                    "WIDE".equals(type) ? 1 : 0);
-            ball.setWickets(
-                    "WICKET".equals(type) ? 1 : 0);
-
+            ball.setBatsmanRuns("WIDE".equals(type) ? 0 : runs);
+            ball.setExtras("WIDE".equals(type) ? 1 : 0);
+            ball.setWickets("WICKET".equals(type) ? 1 : 0);
             ball.setEventType(type);
             ball.setCommentary("Simulated event: " + type);
 
-            Ball savedBall = scoreService.addBall(matchId, ball);
-
-            generatedBalls.add(savedBall);
+            try {
+                Ball savedBall = scoreService.addBall(matchId, ball);
+                generatedBalls.add(savedBall);
+            } catch (IllegalStateException ex) {
+                break;
+            }
 
             if (!"WIDE".equals(type)) {
                 legalDeliveries++;
             }
         }
 
-        Match updatedMatch = matchRepository.findById(matchId)
+        Match updated = matchRepository.findById(matchId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Match not found"));
 
         return Map.of(
                 "message", "Simulation completed",
                 "matchId", matchId,
-                "innings", updatedMatch.getInnings(),
-                "runs", updatedMatch.getRuns(),
-                "wickets", updatedMatch.getWickets(),
-                "legalBalls", updatedMatch.getLegalBalls(),
-                "lastSeq", updatedMatch.getLastSeq(),
+                "innings", updated.getInnings(),
+                "runs", updated.getRuns(),
+                "wickets", updated.getWickets(),
+                "legalBalls", updated.getLegalBalls(),
+                "lastSeq", updated.getLastSeq(),
                 "balls", generatedBalls
         );
     }

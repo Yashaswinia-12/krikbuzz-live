@@ -30,7 +30,7 @@ public class BallSimulator {
         this.scoreService = scoreService;
     }
 
-    @Scheduled(fixedDelay = 3000)
+  //  @Scheduled(fixedDelay = 3000)
     public void simulateMatches() {
 
         Match match = matchRepository.findByMatchKey("demo")
