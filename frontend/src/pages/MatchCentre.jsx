@@ -102,7 +102,11 @@ export default function MatchCentre({ matchId, onBack }) {
 
       const wsBase =
         import.meta.env.VITE_WS_BASE_URL ||
-        "ws://localhost:8081/ws";
+        (import.meta.env.VITE_API_URL
+          ? import.meta.env.VITE_API_URL
+              .replace(/^http/, "ws")
+              .replace(/\/api\/?$/, "") + "/ws"
+          : "ws://localhost:8081/ws");
 
       const separator = wsBase.includes("?") ? "&" : "?";
 
